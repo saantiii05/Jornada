@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Mi jornada">
+<meta name="theme-color" content="#15161a">
+<link rel="apple-touch-icon" href="icono.png">
+<link rel="manifest" href="manifest.json">
+<title>Cronómetro de trabajo</title>
+<meta name="claude:search" content="Contador de jornada para conductores: cuenta trabajo efectivo y descanso dentro de las horas que se tiene el coche. Anillo grande de tiempo, barras de progreso e historial de turnos.">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#15161a;color:#f4f4f2;font:16px/1.4 system-ui,sans-serif}
+main{max-width:440px;margin:auto;padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+button,input{font:inherit;color:inherit;border:0;cursor:pointer}
+[hidden]{display:none!important}
+#hero{--c:#c9ccd3;background:var(--c);color:#15161a;border-radius:0 0 36px 36px;padding:calc(18px + env(safe-area-inset-top)) 20px 26px;text-align:center}
+#hero.w{--c:#8feab4}#hero.r{--c:#ffa4ac}
+header{display:flex;justify-content:space-between;align-items:center;font-weight:700}
+#badge{background:#15161a;color:#fff;border-radius:99px;padding:8px 18px;font-size:14px}
+#ring{width:min(78vw,300px);aspect-ratio:1;margin:18px auto;border-radius:50%;display:grid;place-items:center;background:conic-gradient(#15161a calc(var(--p,0)*1%),#15161a26 0)}
+#ring>div{width:86%;height:86%;border-radius:50%;background:var(--c);display:flex;flex-direction:column;justify-content:center}
+#big{font-size:clamp(44px,14vw,58px);font-weight:800;font-variant-numeric:tabular-nums;line-height:1.1}
+#left{font-weight:700;font-size:18px;margin-bottom:14px}
+#go{width:100%;background:#15161a;color:#fff;border-radius:22px;padding:22px;font-weight:700;font-size:20px}
+section{padding:0 20px}
+#acts{display:flex;justify-content:space-around;margin:18px 0}
+#acts button{background:#23252b;border-radius:18px;padding:14px 6px;width:31%;font-weight:600;font-size:14px}
+button:disabled{opacity:.35;cursor:default}
+.lab{display:flex;justify-content:space-between;color:#a4a8b0;margin:16px 0 6px}.lab b{color:#fff}
+.bar{height:14px;background:#23252b;border-radius:9px;overflow:hidden}.bar i{display:block;height:100%;width:0}
+.box{background:#23252b;border-radius:18px;padding:16px;margin-top:16px}
+.box label{display:flex;justify-content:space-between;align-items:center;margin:8px 0}
+input{background:#15161a;border-radius:10px;padding:8px;width:110px;color-scheme:dark}
+.box button{background:#f4f4f2;color:#15161a;border-radius:12px;padding:10px 16px;font-weight:700}
+nav{position:fixed;bottom:calc(12px + env(safe-area-inset-bottom));left:12px;right:12px;max-width:416px;margin:auto;display:flex;background:#2b2e35;border-radius:28px;padding:6px}
+nav button{flex:1;background:none;border-radius:22px;padding:14px;font-weight:700}
+#hist{padding-top:env(safe-area-inset-top)}
+nav button.on{background:#f4f4f2;color:#15161a}
+</style></head><body><main>
+<div id="day">
+ <div id="hero"><header><span>Mi jornada</span><span id="badge"></span></header>
+  <div id="ring"><div><div id="cap"></div><div id="big">0:00:00</div><div id="since"></div></div></div>
+  <div id="left"></div><button id="go"></button></div>
+ <section>
+  <div id="acts"><button id="undo">↩ Deshacer</button><button id="forgot">🕘 Se me olvidó</button><button id="end">⚑ Terminar</button></div>
+  <div class="box" id="fix" hidden><div id="fixq"></div><label>Hora real <input type="time" id="fixt"></label><button id="fixok">Guardar</button> <span id="fixerr" style="color:#ffa4ac"></span></div>
+  <div class="lab"><span><b id="wd"></b> trabajado</span><span id="wl"></span></div><div class="bar"><i id="wb" style="background:#8feab4"></i></div>
+  <div class="lab"><span><b id="rd"></b> descansado</span><span id="rl"></span></div><div class="bar"><i id="rb" style="background:#ffa4ac"></i></div>
+  <div class="box" id="car"></div>
+  <div class="box"><label>Horas de trabajo <input type="number" id="cw" min="1" max="24" step="0.5"></label><label>Horas con el coche <input type="number" id="cc" min="1" max="24" step="0.5"></label></div>
+ </section>
+</div>
+<section id="hist" hidden><h2>Historial</h2><div id="week"></div><div id="list"></div></section>
+<p id="warn" style="color:#ffa4ac;padding:0 20px" hidden>Este navegador no está guardando los datos.</p>
+</main>
+<nav><button id="t1" class="on">Jornada</button><button id="t2">Historial</button></nav>
+<script>
+const $=i=>document.getElementById(i),KEY='crono-v2',H=36e5;
+let s={log:[],cur:null,work:8,car:12},armed=null;
+try{
+ const v=JSON.parse(localStorage.getItem(KEY)),o=JSON.parse(localStorage.getItem('crono-v1'));
+ if(v)s=v;else if(o){
+  s.log=(o.log||[]).map(x=>({start:x.start,end:x.end,w:x.ms,r:Math.max(0,x.end-x.start-x.ms)}));
+  const c=o.cur;if(c){const ev=[{t:c.start,k:'w'}];
+   if(!c.since)ev.push({t:c.start+c.acc,k:'r'});
+   else if(c.since>c.start+c.acc)ev.push({t:c.start+c.acc,k:'r'},{t:c.since,k:'w'});
+   s.cur={ev}}
+ }
+}catch(e){$('warn').hidden=false}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){$('warn').hidden=false}};
+const p=n=>String(n).padStart(2,'0');
+const hms=ms=>{const t=Math.floor(ms/1000);return (t/3600|0)+':'+p((t/60|0)%60)+':'+p(t%60)};
+const hm=ms=>{const m=Math.floor(Math.max(0,ms)/60000);return (m/60|0)+':'+p(m%60)};
+const clk=t=>new Date(t).toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'});
+const last=()=>s.cur&&s.cur.ev[s.cur.ev.length-1];
+function totals(now){const r={w:0,r:0};if(s.cur)s.cur.ev.forEach((e,i,a)=>r[e.k]+=(a[i+1]?a[i+1].t:now)-e.t);return r}
+function add(t){const l=last();if(!l)s.cur={ev:[{t,k:'w'}]};else s.cur.ev.push({t,k:l.k==='w'?'r':'w'});save()}
+function tick(){
+ const now=Date.now(),l=last(),t=totals(now),W=s.work*H,C=s.car*H,R=Math.max(0,C-W);
+ const carLeft=s.cur?s.cur.ev[0].t+C-now:C,need=Math.max(0,W-t.w);
+ const restLeft=Math.max(0,Math.min(R-t.r,carLeft-need));
+ const k=l?l.k:'';
+ $('hero').className=k;
+ $('badge').textContent=k==='w'?'Trabajando':k==='r'?'En descanso':'Sin empezar';
+ $('cap').textContent=k==='w'?'Llevas trabajado':k==='r'?'Trabajo en pausa':'Listo para empezar';
+ $('big').textContent=hms(t.w);
+ $('since').textContent=k==='r'?'descanso: '+hms(now-l.t):l?'desde las '+clk(l.t):'';
+ $('ring').style.setProperty('--p',Math.min(100,t.w/W*100));
+ $('left').textContent=k==='r'?'Te quedan '+hm(restLeft)+' de descanso':need?'Te quedan '+hm(need)+' de trabajo':'¡Trabajo efectivo cumplido!';
+ $('go').textContent=k==='w'?'⏸ Empezar descanso':k==='r'?'▶ Volver al trabajo':'▶ Empezar jornada';
+ $('wd').textContent=hm(t.w);$('wl').textContent='quedan '+hm(need);$('wb').style.width=Math.min(100,t.w/W*100)+'%';
+ $('rd').textContent=hm(t.r);$('rl').textContent='quedan '+hm(restLeft);$('rb').style.width=Math.min(100,t.r/(R||1)*100)+'%';
+ $('car').textContent=!s.cur?'La cuenta del coche empieza al iniciar la jornada.':carLeft<0?'Ya han pasado las horas del coche.':'Entregas el coche a las '+clk(s.cur.ev[0].t+C)+' (quedan '+hm(carLeft)+').'+(need>carLeft?' Ojo: ya no llegas a las horas de trabajo.':'');
+ $('undo').disabled=$('end').disabled=!s.cur;
+}
+function hist(){
+ const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-(d.getDay()+6)%7);
+ $('week').textContent='Esta semana: '+hm(s.log.filter(x=>x.start>=+d).reduce((a,x)=>a+x.w,0))+' trabajadas';
+ $('list').replaceChildren(...s.log.slice().reverse().map(x=>{
+  const c=document.createElement('div'),a=document.createElement('p'),b=document.createElement('button');c.className='box';
+  a.textContent=new Date(x.start).toLocaleDateString('es-ES',{weekday:'short',day:'numeric',month:'short'})+' · '+clk(x.start)+' – '+clk(x.end)+' · trabajo '+hm(x.w)+' · descanso '+hm(x.r);
+  b.textContent=armed===x.start?'¿Seguro?':'Borrar';
+  b.onclick=()=>{if(armed===x.start){s.log=s.log.filter(y=>y!==x);armed=null;save()}else armed=x.start;hist()};
+  c.append(a,b);return c}));
+}
+const reset=()=>{$('end').textContent='⚑ Terminar';$('end').dataset.ok='';$('fix').hidden=true;$('fixerr').textContent=''};
+$('go').onclick=()=>{reset();add(Date.now());tick()};
+$('undo').onclick=()=>{reset();s.cur.ev.pop();if(!s.cur.ev.length)s.cur=null;save();tick()};
+$('forgot').onclick=()=>{const open=$('fix').hidden;reset();if(!open)return;const l=last();
+ $('fixq').textContent=!l?'¿A qué hora empezaste la jornada?':l.k==='w'?'¿A qué hora empezaste el descanso?':'¿A qué hora volviste al trabajo?';
+ $('fixt').value=clk(Date.now());$('fix').hidden=false};
+$('fixok').onclick=()=>{const v=$('fixt').value;if(!v)return;
+ const [h,m]=v.split(':').map(Number),now=Date.now(),d=new Date();d.setHours(h,m,0,0);
+ if(+d>now)d.setDate(d.getDate()-1);
+ if(last()&&+d<last().t){$('fixerr').textContent='Debe ser después de las '+clk(last().t);return}
+ add(+d);reset();tick()};
+$('end').onclick=()=>{const b=$('end');if(!b.dataset.ok){reset();b.dataset.ok=1;b.textContent='¿Seguro?';return}
+ const now=Date.now(),t=totals(now);s.log.push({start:s.cur.ev[0].t,end:now,w:t.w,r:t.r});s.cur=null;save();reset();tick()};
+for(const [id,key] of [['cw','work'],['cc','car']]){$(id).value=s[key];$(id).onchange=e=>{const n=+e.target.value;if(n>0&&n<=24){s[key]=n;save();tick()}else e.target.value=s[key]}}
+const tab=h=>{$('day').hidden=h;$('hist').hidden=!h;$('t1').className=h?'':'on';$('t2').className=h?'on':'';if(h){armed=null;hist()}};
+$('t1').onclick=()=>tab(false);$('t2').onclick=()=>tab(true);
+tick();setInterval(tick,500);
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script></body></html>
