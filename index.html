@@ -8,14 +8,14 @@
 <link rel="apple-touch-icon" href="icono.png">
 <link rel="manifest" href="manifest.json">
 <title>Cronómetro de trabajo</title>
-<meta name="claude:search" content="Contador de jornada para conductores: cuenta trabajo efectivo y descanso dentro de las horas que se tiene el coche. Anillo grande de tiempo, barras de progreso e historial de turnos.">
+<meta name="claude:search" content="Contador de jornada para conductores: cuenta trabajo efectivo y descanso con un máximo configurable. Anillo grande de tiempo, barras de progreso e historial de turnos.">
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#15161a;color:#f4f4f2;font:16px/1.4 system-ui,sans-serif}
-main{max-width:440px;margin:auto;padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+main{max-width:440px;margin:auto;padding-bottom:96px}
 button,input{font:inherit;color:inherit;border:0;cursor:pointer}
 [hidden]{display:none!important}
-#hero{--c:#c9ccd3;background:var(--c);color:#15161a;border-radius:0 0 36px 36px;padding:calc(18px + env(safe-area-inset-top)) 20px 26px;text-align:center}
+#hero{--c:#c9ccd3;background:var(--c);color:#15161a;border-radius:0 0 36px 36px;padding:18px 20px 26px;text-align:center}
 #hero.w{--c:#8feab4}#hero.r{--c:#ffa4ac}
 header{display:flex;justify-content:space-between;align-items:center;font-weight:700}
 #badge{background:#15161a;color:#fff;border-radius:99px;padding:8px 18px;font-size:14px}
@@ -31,13 +31,37 @@ button:disabled{opacity:.35;cursor:default}
 .lab{display:flex;justify-content:space-between;color:#a4a8b0;margin:16px 0 6px}.lab b{color:#fff}
 .bar{height:14px;background:#23252b;border-radius:9px;overflow:hidden}.bar i{display:block;height:100%;width:0}
 .box{background:#23252b;border-radius:18px;padding:16px;margin-top:16px}
-.box label{display:flex;justify-content:space-between;align-items:center;margin:8px 0}
+.box label,.box .row{display:flex;justify-content:space-between;align-items:center;margin:8px 0}
+.step{display:flex;align-items:center;gap:10px}.step b{min-width:64px;text-align:center;font-size:18px;font-variant-numeric:tabular-nums}
+.box .step button{width:48px;height:48px;padding:0;font-size:26px;touch-action:manipulation}
+.day{font-weight:700;font-size:18px;}.day::first-letter{text-transform:uppercase}.hours{color:#a4a8b0}
+.line{display:flex;gap:3px;height:30px;margin:14px 0}.line i{border-radius:6px;background:#8feab4;min-width:4px;flex-basis:0}.line i.r{background:#ffa4ac}.line i.u{background:#4a4e58}
+.sum{display:flex;gap:32px;color:#a4a8b0;margin-bottom:10px}.sum b{display:block;color:#fff;font-size:22px}
+.breaks{color:#ffa4ac;font-size:14px;margin-bottom:12px}
+h2{font-size:34px;font-weight:800;margin:20px 0 14px}
+#month{display:flex;gap:12px;background:#ffd54f;color:#15161a;border-radius:32px;padding:22px 24px;font-weight:600;font-size:14px}
+#month>div{flex:1}#month b{display:block;font-size:34px;font-weight:800}
+#list .box{padding:22px 20px;border-radius:28px}
+#list .box button{width:100%;background:#343a43;color:#fff;border-radius:18px;padding:16px}
+#list .sum{justify-content:space-between;gap:8px}
+nav svg{display:block;margin:0 auto 2px;width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.add{display:flex;gap:10px;margin:0 0 10px}.add input{flex:1;min-width:0;width:auto;font-size:22px;padding:12px;background:#23252b}.add button{background:#f4f4f2;color:#15161a;border-radius:14px;padding:0 16px;font-weight:700}
+.item{display:flex;justify-content:space-between;align-items:center;background:#23252b;border-radius:14px;padding:8px 8px 8px 16px;margin-bottom:8px}.item button{background:#343a43;border-radius:10px;padding:8px 14px;margin-left:12px}
+#ctot{background:#8feab4;color:#15161a;border-radius:32px;padding:22px;text-align:center;font-weight:600;margin-bottom:16px}#ctot b{display:block;font-size:48px;font-weight:800}
+h3{font-size:22px;font-weight:800;margin:22px 0 0}#segs{color:#a4a8b0}
+.seg{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:18px 0;border-bottom:1px solid #2b2e35}
+.seg::before{content:'';width:14px;height:14px;border-radius:50%;background:#8feab4;flex:none}.seg.r::before{background:#ffa4ac}
+.seg>span{flex:1;color:#f4f4f2;font-weight:700}.seg span span{color:#a4a8b0;font-weight:400}.seg b{color:#fff;font-size:18px}.seg:last-child{border:0}
+.add.two{flex-wrap:wrap}.two input{width:0!important}.two button{width:100%;padding:16px}#tip{width:100%;color:#8feab4;font-weight:700}#tip:empty{display:none}
 input{background:#15161a;border-radius:10px;padding:8px;width:110px;color-scheme:dark}
 .box button{background:#f4f4f2;color:#15161a;border-radius:12px;padding:10px 16px;font-weight:700}
-nav{position:fixed;bottom:calc(12px + env(safe-area-inset-bottom));left:12px;right:12px;max-width:416px;margin:auto;display:flex;background:#2b2e35;border-radius:28px;padding:6px}
+nav{position:fixed;bottom:12px;left:12px;right:12px;max-width:416px;margin:auto;display:flex;background:#2b2e35;border-radius:28px;padding:6px}
 nav button{flex:1;background:none;border-radius:22px;padding:14px;font-weight:700}
-#hist{padding-top:env(safe-area-inset-top)}
 nav button.on{background:#f4f4f2;color:#15161a}
+main{padding-bottom:calc(112px + env(safe-area-inset-bottom))}
+#hero{padding-top:calc(18px + env(safe-area-inset-top))}
+nav{bottom:calc(12px + env(safe-area-inset-bottom))}
+#hist,#cash{padding-top:env(safe-area-inset-top)}
 </style></head><body><main>
 <div id="day">
  <div id="hero"><header><span>Mi jornada</span><span id="badge"></span></header>
@@ -46,19 +70,24 @@ nav button.on{background:#f4f4f2;color:#15161a}
  <section>
   <div id="acts"><button id="undo">↩ Deshacer</button><button id="forgot">🕘 Se me olvidó</button><button id="end">⚑ Terminar</button></div>
   <div class="box" id="fix" hidden><div id="fixq"></div><label>Hora real <input type="time" id="fixt"></label><button id="fixok">Guardar</button> <span id="fixerr" style="color:#ffa4ac"></span></div>
-  <div class="lab"><span><b id="wd"></b> trabajado</span><span id="wl"></span></div><div class="bar"><i id="wb" style="background:#8feab4"></i></div>
-  <div class="lab"><span><b id="rd"></b> descansado</span><span id="rl"></span></div><div class="bar"><i id="rb" style="background:#ffa4ac"></i></div>
-  <div class="box" id="car"></div>
-  <div class="box"><label>Horas de trabajo <input type="number" id="cw" min="1" max="24" step="0.5"></label><label>Horas con el coche <input type="number" id="cc" min="1" max="24" step="0.5"></label></div>
+  <h3>Tu día</h3><div class="line" id="dline"></div><div id="segs"></div>
+  <div class="box">
+   <div class="row">Horas de trabajo <span class="step"><button type="button" id="wm" aria-label="Menos trabajo">−</button><b id="cw"></b><button type="button" id="wp" aria-label="Más trabajo">+</button></span></div>
+   <div class="row">Descanso máximo <span class="step"><button type="button" id="rm" aria-label="Menos descanso">−</button><b id="cr"></b><button type="button" id="rp" aria-label="Más descanso">+</button></span></div>
+  </div>
  </section>
 </div>
-<section id="hist" hidden><h2>Historial</h2><div id="week"></div><div id="list"></div></section>
+<section id="cash" hidden><h2>Efectivo</h2>
+ <div id="ctot">Efectivo a ingresar<b id="cashsum"></b></div>
+ <form class="add two" id="fc"><input id="price" inputmode="decimal" placeholder="Viaje €" aria-label="Precio del viaje" autocomplete="off"><input id="paid" inputmode="decimal" placeholder="Entregó €" aria-label="Cantidad que entregó el cliente" autocomplete="off"><div id="tip"></div><button>Añadir</button></form>
+ <div id="merr" style="color:#ffa4ac"></div><div id="items"></div></section>
+<section id="hist" hidden><h2>Historial</h2><div id="month"><div>Trabajado este mes<b id="mw"></b></div><div>Propinas este mes<b id="mt"></b></div></div><div id="list"></div></section>
 <p id="warn" style="color:#ffa4ac;padding:0 20px" hidden>Este navegador no está guardando los datos.</p>
 </main>
-<nav><button id="t1" class="on">Jornada</button><button id="t2">Historial</button></nav>
+<nav><button id="t1" class="on"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M9 2h6"/></svg>Jornada</button><button id="t3"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/></svg>Efectivo</button><button id="t2"><svg viewBox="0 0 24 24"><path d="M6 19v-7M12 19V5M18 19v-9"/></svg>Historial</button></nav>
 <script>
 const $=i=>document.getElementById(i),KEY='crono-v2',H=36e5;
-let s={log:[],cur:null,work:8,car:12},armed=null;
+let s={log:[],cur:null,work:8},armed=null;
 try{
  const v=JSON.parse(localStorage.getItem(KEY)),o=JSON.parse(localStorage.getItem('crono-v1'));
  if(v)s=v;else if(o){
@@ -69,6 +98,7 @@ try{
    s.cur={ev}}
  }
 }catch(e){$('warn').hidden=false}
+if(s.rest==null)s.rest=Math.max(0,(s.car||12)-s.work);
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){$('warn').hidden=false}};
 const p=n=>String(n).padStart(2,'0');
 const hms=ms=>{const t=Math.floor(ms/1000);return (t/3600|0)+':'+p((t/60|0)%60)+':'+p(t%60)};
@@ -77,10 +107,17 @@ const clk=t=>new Date(t).toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-di
 const last=()=>s.cur&&s.cur.ev[s.cur.ev.length-1];
 function totals(now){const r={w:0,r:0};if(s.cur)s.cur.ev.forEach((e,i,a)=>r[e.k]+=(a[i+1]?a[i+1].t:now)-e.t);return r}
 function add(t){const l=last();if(!l)s.cur={ev:[{t,k:'w'}]};else s.cur.ev.push({t,k:l.k==='w'?'r':'w'});save()}
+function day(now){
+ const ev=s.cur?s.cur.ev:[],bar=[],rows=[];
+ ev.forEach((e,i)=>{const end=ev[i+1]?ev[i+1].t:now,seg=document.createElement('i'),r=document.createElement('div'),x=document.createElement('span'),h=document.createElement('span'),d=document.createElement('b');
+  seg.className=e.k;seg.style.flexGrow=Math.max(1,(end-e.t)/6e4);bar.push(seg);
+  r.className='seg '+e.k;x.textContent=e.k==='w'?'Trabajo ':'Descanso ';h.textContent=clk(e.t)+' a '+clk(end);d.textContent=hm(end-e.t);x.append(h);r.append(x,d);rows.push(r)});
+ if(!ev.length){const seg=document.createElement('i');seg.className='u';seg.style.flexGrow=1;bar.push(seg);rows.push('Empieza la jornada para ver aquí tus tramos.')}
+ $('dline').replaceChildren(...bar);$('segs').replaceChildren(...rows);
+}
 function tick(){
- const now=Date.now(),l=last(),t=totals(now),W=s.work*H,C=s.car*H,R=Math.max(0,C-W);
- const carLeft=s.cur?s.cur.ev[0].t+C-now:C,need=Math.max(0,W-t.w);
- const restLeft=Math.max(0,Math.min(R-t.r,carLeft-need));
+ const now=Date.now(),l=last(),t=totals(now),W=s.work*H,R=s.rest*H;
+ const need=Math.max(0,W-t.w),restLeft=Math.max(0,R-t.r),over=Math.max(0,t.r-R);
  const k=l?l.k:'';
  $('hero').className=k;
  $('badge').textContent=k==='w'?'Trabajando':k==='r'?'En descanso':'Sin empezar';
@@ -88,22 +125,45 @@ function tick(){
  $('big').textContent=hms(t.w);
  $('since').textContent=k==='r'?'descanso: '+hms(now-l.t):l?'desde las '+clk(l.t):'';
  $('ring').style.setProperty('--p',Math.min(100,t.w/W*100));
- $('left').textContent=k==='r'?'Te quedan '+hm(restLeft)+' de descanso':need?'Te quedan '+hm(need)+' de trabajo':'¡Trabajo efectivo cumplido!';
+ $('left').textContent=k==='r'?(over>=60000?'Te has pasado '+hm(over)+' de descanso':'Te quedan '+hm(restLeft)+' de descanso'):need?'Te quedan '+hm(need)+' de trabajo':'¡Trabajo efectivo cumplido!';
  $('go').textContent=k==='w'?'⏸ Empezar descanso':k==='r'?'▶ Volver al trabajo':'▶ Empezar jornada';
- $('wd').textContent=hm(t.w);$('wl').textContent='quedan '+hm(need);$('wb').style.width=Math.min(100,t.w/W*100)+'%';
- $('rd').textContent=hm(t.r);$('rl').textContent='quedan '+hm(restLeft);$('rb').style.width=Math.min(100,t.r/(R||1)*100)+'%';
- $('car').textContent=!s.cur?'La cuenta del coche empieza al iniciar la jornada.':carLeft<0?'Ya han pasado las horas del coche.':'Entregas el coche a las '+clk(s.cur.ev[0].t+C)+' (quedan '+hm(carLeft)+').'+(need>carLeft?' Ojo: ya no llegas a las horas de trabajo.':'');
+ day(now);
  $('undo').disabled=$('end').disabled=!s.cur;
 }
+s.money=s.money||[];
+const eur=c=>(c/100).toLocaleString('es-ES',{style:'currency',currency:'EUR'});
+const total=a=>a.reduce((n,x)=>n+x.c,0);
+const starts=()=>s.log.map(x=>x.start).concat(s.cur?[s.cur.ev[0].t]:[]);
+const of=start=>{const next=Math.min(...starts().filter(t=>t>start));return s.money.filter(m=>m.t>=start&&m.t<next)};
+function cash(){
+ const a=of(Math.max(0,...starts()));
+ $('cashsum').textContent=eur(total(a.filter(m=>m.k==='c')));
+ $('items').replaceChildren(...a.filter(m=>m.k==='c'||!a.some(z=>z.k==='c'&&z.t===m.t)).reverse().map(m=>{
+  const tip=m.k==='c'&&a.find(z=>z.k==='t'&&z.t===m.t);
+  const r=document.createElement('div'),x=document.createElement('span'),y=document.createElement('b'),b=document.createElement('button');r.className='item';
+  x.textContent=clk(m.t)+' · '+(m.k==='c'?'Viaje':'Propina')+(tip?' · propina '+eur(tip.c):'');y.textContent=eur(m.c);y.style.marginLeft='auto';b.textContent='✕';b.setAttribute('aria-label','Borrar');
+  b.onclick=()=>{s.money=s.money.filter(z=>z!==m&&z!==tip);save();cash()};r.append(x,y,b);return r}));
+}
+const cents=id=>{const v=$(id).value.replace('€','').replace(',','.').trim();return /^\d{1,4}(\.\d{1,2})?$/.test(v)?Math.round(v*100):NaN};
+$('fc').oninput=()=>{const d=cents('paid')-cents('price');$('merr').textContent='';$('tip').textContent=d>=0?'Propina: '+eur(d):''};
+$('fc').onsubmit=e=>{e.preventDefault();const c=cents('price'),paid=$('paid').value.trim()?cents('paid'):c;
+ if(!(c>0)||isNaN(paid)){$('merr').textContent='Escribe un importe válido, por ejemplo 12,50';return}
+ if(paid<c){$('merr').textContent='Lo que entregó no puede ser menor que el precio del viaje';return}
+ const t=Date.now();s.money.push({t,c,k:'c'});if(paid>c)s.money.push({t,c:paid-c,k:'t'});save();
+ $('fc').reset();$('tip').textContent=$('merr').textContent='';document.activeElement.blur();cash()};
 function hist(){
- const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-(d.getDay()+6)%7);
- $('week').textContent='Esta semana: '+hm(s.log.filter(x=>x.start>=+d).reduce((a,x)=>a+x.w,0))+' trabajadas';
+ const d=new Date();d.setDate(1);d.setHours(0,0,0,0);
+ $('mw').textContent=hm(s.log.filter(x=>x.start>=+d).reduce((a,x)=>a+x.w,0));
+ $('mt').textContent=eur(total(s.money.filter(m=>m.k==='t'&&m.t>=+d)));
  $('list').replaceChildren(...s.log.slice().reverse().map(x=>{
-  const c=document.createElement('div'),a=document.createElement('p'),b=document.createElement('button');c.className='box';
-  a.textContent=new Date(x.start).toLocaleDateString('es-ES',{weekday:'short',day:'numeric',month:'short'})+' · '+clk(x.start)+' – '+clk(x.end)+' · trabajo '+hm(x.w)+' · descanso '+hm(x.r);
+  const el=(tag,cls,text)=>{const n=document.createElement(tag);n.className=cls;if(text)n.textContent=text;return n};
+  const c=el('div','box'),b=el('button',''),line=el('div','line'),sum=el('div','sum');
+  if(x.ev)x.ev.forEach((e,i)=>{const to=x.ev[i+1]?x.ev[i+1].t:x.end,seg=el('i',e.k);seg.style.flexGrow=Math.max(1,(to-e.t)/6e4);line.append(seg);});
+  else line.append(Object.assign(el('i','u'),{style:'flex-grow:1'}));
+  for(const [name,val] of [['Trabajo',hm(x.w)],['Descanso',hm(x.r)],['Propinas',eur(total(of(x.start).filter(m=>m.k==='t')))]]){const d=el('div','',name);d.append(el('b','',val));sum.append(d)}
   b.textContent=armed===x.start?'¿Seguro?':'Borrar';
-  b.onclick=()=>{if(armed===x.start){s.log=s.log.filter(y=>y!==x);armed=null;save()}else armed=x.start;hist()};
-  c.append(a,b);return c}));
+  b.onclick=()=>{if(armed===x.start){const gone=of(x.start);s.money=s.money.filter(m=>!gone.includes(m));s.log=s.log.filter(y=>y!==x);armed=null;save()}else armed=x.start;hist()};
+  c.append(el('div','day',new Date(x.start).toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long'})),el('div','hours',clk(x.start)+' a '+clk(x.end)),line,sum,b);return c}));
 }
 const reset=()=>{$('end').textContent='⚑ Terminar';$('end').dataset.ok='';$('fix').hidden=true;$('fixerr').textContent=''};
 $('go').onclick=()=>{reset();add(Date.now());tick()};
@@ -117,10 +177,14 @@ $('fixok').onclick=()=>{const v=$('fixt').value;if(!v)return;
  if(last()&&+d<last().t){$('fixerr').textContent='Debe ser después de las '+clk(last().t);return}
  add(+d);reset();tick()};
 $('end').onclick=()=>{const b=$('end');if(!b.dataset.ok){reset();b.dataset.ok=1;b.textContent='¿Seguro?';return}
- const now=Date.now(),t=totals(now);s.log.push({start:s.cur.ev[0].t,end:now,w:t.w,r:t.r});s.cur=null;save();reset();tick()};
-for(const [id,key] of [['cw','work'],['cc','car']]){$(id).value=s[key];$(id).onchange=e=>{const n=+e.target.value;if(n>0&&n<=24){s[key]=n;save();tick()}else e.target.value=s[key]}}
-const tab=h=>{$('day').hidden=h;$('hist').hidden=!h;$('t1').className=h?'':'on';$('t2').className=h?'on':'';if(h){armed=null;hist()}};
-$('t1').onclick=()=>tab(false);$('t2').onclick=()=>tab(true);
+ const now=Date.now(),t=totals(now);s.log.push({start:s.cur.ev[0].t,end:now,w:t.w,r:t.r,ev:s.cur.ev});s.cur=null;save();reset();tick()};
+const cfg=()=>{$('cw').textContent=hm(s.work*H)+' h';$('cr').textContent=hm(s.rest*H)+' h';
+ $('wm').disabled=s.work<=.5;$('wp').disabled=s.work>=24;$('rm').disabled=s.rest<=0;$('rp').disabled=s.rest>=24};
+for(const [id,key,d,min] of [['wm','work',-.5,.5],['wp','work',.5,.5],['rm','rest',-.5,0],['rp','rest',.5,0]])
+ $(id).onclick=()=>{s[key]=Math.min(24,Math.max(min,s[key]+d));save();cfg();tick()};
+cfg();
+const tab=n=>{for(const [id,b] of [['day','t1'],['cash','t3'],['hist','t2']]){$(id).hidden=id!==n;$(b).className=id===n?'on':''}if(n==='hist'){armed=null;hist()}if(n==='cash')cash()};
+$('t1').onclick=()=>tab('day');$('t2').onclick=()=>tab('hist');$('t3').onclick=()=>tab('cash');
 tick();setInterval(tick,500);
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script></body></html>
